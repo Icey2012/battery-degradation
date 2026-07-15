@@ -19,3 +19,5 @@ build/
 # data (if sensitive)
 data/*.csv
 data/*.xlsx
+data/raw/battery_timeseries.csv
+data/test/battery_timeseries.csv
