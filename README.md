@@ -8,7 +8,13 @@ Lithium-ion battery SOH prediction model based on physics-driven feature enginee
 
 Battery degradation is a critical factor in the lifecycle management of electric vehicles and energy storage systems. This project constructs features grounded in the electrochemical characteristics of battery operations, feeding them into a dual-channel LSTM for accurate SOH prediction.
 
-**Core idea**: Treat charge (C) and discharge (D) operations as two physically distinct time-series modalities. Features are engineered separately for each modality and fed into independent LSTM branches whose outputs are concatenated to predict SOH. Accurate SOH prediction enables better battery lifecycle management, reducing warranty costs for EV manufacturers and improving second-life battery valuation.
+**Core idea**: The project was not a straight path. An early attempt treating all data as a single sequence produced negative R² — the model learned noise, not degradation.
+
+Root cause analysis showed why: charge and discharge are fundamentally different electrochemical processes (lithium intercalation vs. deintercalation). Mixing them together canceled out the signal. The first design used a discharge-only LSTM with charge data as weak auxiliary input; it never converged reliably.
+
+The fix was a dual-channel architecture — independent LSTM branches for charge and discharge, each with its own feature engineering pipeline. This change drove R² from negative to 0.958.
+
+Accurate SOH prediction enables better battery lifecycle management, reducing warranty costs for EV manufacturers and improving second-life battery valuation.
 
 **Key result**: **R²=0.958, RMSE=2.09** on held-out battery.
 
