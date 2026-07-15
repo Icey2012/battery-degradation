@@ -1,3 +1,5 @@
+[🇨🇳 中文版](archive/中文报告/README.md)
+
 # Battery Degradation Prediction 🔋
 
 Lithium-ion battery SOH prediction model based on physics-driven feature engineering and a dual-channel LSTM.
@@ -6,9 +8,11 @@ Lithium-ion battery SOH prediction model based on physics-driven feature enginee
 
 Battery degradation is a critical factor in the lifecycle management of electric vehicles and energy storage systems. This project constructs features grounded in the electrochemical characteristics of battery operations, feeding them into a dual-channel LSTM for accurate SOH prediction.
 
-**Core idea**: Treat charge (C) and discharge (D) operations as two physically distinct time-series modalities. Features are engineered separately for each modality and fed into independent LSTM branches whose outputs are concatenated to predict SOH.
+**Core idea**: Treat charge (C) and discharge (D) operations as two physically distinct time-series modalities. Features are engineered separately for each modality and fed into independent LSTM branches whose outputs are concatenated to predict SOH. Accurate SOH prediction enables better battery lifecycle management, reducing warranty costs for EV manufacturers and improving second-life battery valuation.
 
 **Key result**: **R²=0.958, RMSE=2.09** on held-out battery.
+
+![SOH prediction vs ground truth](images/soh_prediction.png)
 
 ## Dataset
 
@@ -27,44 +31,43 @@ Public battery dataset from NASA Ames Research Center.
 
 ```
 Battery_Degradation/
+├── config/         # Model configuration
+├── notebooks/      # EDA, feature engineering, training notebooks
+├── scripts/        # Feature engineering & inference pipelines
+├── models/         # Trained model weights
+├── images/         # Result visualizations
+└── data/           # Raw & processed datasets
+```
+
+<details>
+<summary>Full project structure (click to expand)</summary>
+
+```
+Battery_Degradation/
 ├── config/
-│   └── config_groupkfold.py       # Current config (TIME_STEPS=90, HIDDEN_SIZE=32)
+│   └── config_groupkfold.py
 ├── data/
 │   ├── raw/
-│   │   ├── battery_metadata.csv    # Cell metadata
-│   │   └── battery_timeseries.csv  # Time-series data
 │   ├── processed/
-│   │   ├── combination_uncleaned_features_data.csv  # Raw features
-│   │   ├── combination_cleaned_features_data.csv    # Cleaned features
-│   │   ├── train_val_test_groupkfold/               # GroupKFold data (current)
-│   │   ├── train_val_test_w30/                      # w30 ablation data
-│   │   ├── train_val_test_w150/                     # w150 ablation data
-│   │   └── train_val_test_w90_last20/               # w90_last20 ablation data
-│   └── test/                       # Test data for inference
+│   └── test/
 ├── notebooks/
-│   ├── 01_data_conversion.ipynb              # Data format conversion
-│   ├── 02_data_exploration.ipynb             # EDA
-│   ├── 03_feature_engineering_reversion_groupkfold.ipynb  # Feature engineering
-│   └── 04_model_training_reversion_groupkfold.ipynb       # Model training
+│   ├── 01_data_conversion.ipynb
+│   ├── 02_data_exploration.ipynb
+│   ├── 03_feature_engineering_reversion_groupkfold.ipynb
+│   └── 04_model_training_reversion_groupkfold.ipynb
 ├── scripts/
-│   ├── feature_engineering.py    # Feature engineering pipeline
-│   ├── inference.py              # Model inference
-│   ├── run_inference.py          # Inference entry point
-│   ├── USAGE.md                  # Inference usage guide
-│   └── DATA_PREPROCESSING.md     # Data preprocessing notes
+│   ├── feature_engineering.py
+│   ├── inference.py
+│   ├── run_inference.py
+│   ├── USAGE.md
+│   └── DATA_PREPROCESSING.md
 ├── models/
-│   └── groupkfold/               # Trained model weights + scaler
+│   └── groupkfold/
+├── images/
 ├── archive/
-│   ├── notebooks/                # Archived notebooks (previous iterations)
-│   ├── config/                   # Archived config files (w30/w150/w90_last20)
-│   ├── models/                   # Archived model weights
-│   ├── archive/                  # Deep archive
-│   └── 中文报告/                 # Chinese version of reports
-├── EDA.ipynb                      # Exploratory data analysis
-├── Phase1_Report.md               # Initial plan document
-├── Phase2_Report.md               # Current plan document
 └── README.md
 ```
+</details>
 
 ## Features
 
@@ -95,9 +98,9 @@ Each fold trains on 2 batteries and validates on 1. After cross-validation, the 
 | Temporal split (80/20) | 3.15~16.01 | −1.53~0.906 |
 | **GroupKFold + full training (current)** | **2.09** | **0.958** |
 
-All temporal-split variants fail because the validation SOH range does not overlap with the training range. Only the cross-validation approach is effective. See `Phase2_Report.md` Part 4.
+All temporal-split variants fail because the validation SOH distribution does not overlap with the training range — the model cannot extrapolate beyond seen degradation levels. Only the cross-validation approach with held-out batteries produces generalizable results. See `Phase2_Report.md` Part 4.
 
-## Usage
+## Quick Start
 
 ```bash
 cd /Users/iceyfan/Desktop/Deep_Learning_Icey/Battery_Degradation
@@ -108,6 +111,8 @@ python scripts/run_inference.py \
     --model models/groupkfold/best_model_final_fulltrain.pth \
     --show
 ```
+
+On completion, the script outputs a side-by-side comparison plot (predicted SOH vs ground truth) saved as `prediction_results.png`.
 
 See `scripts/USAGE.md` for details.
 

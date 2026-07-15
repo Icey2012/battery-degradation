@@ -6,9 +6,11 @@
 
 电池退化是电动汽车和储能系统寿命管理的关键指标。本项目从电池的物理化学特性出发构造特征，配合双通道 LSTM 模型实现精准的 SOH 预测。
 
-**核心思路**：将充电（C）与放电（D）操作视为两种物理模式不同的时间序列，分别构造特征后作为双通道 LSTM 的输入，各自独立提取退化信号后拼接输出 SOH。
+**核心思路**：将充电（C）与放电（D）操作视为两种物理模式不同的时间序列，分别构造特征后作为双通道 LSTM 的输入，各自独立提取退化信号后拼接输出 SOH。精准的 SOH 预测能够优化电池全生命周期管理，为车企降低保修成本，并提升退役电池梯次利用的估值准确性。
 
 **关键成果**：在留出电池上达到 **R²=0.958，RMSE=2.09**。
+
+![SOH 预测值与真实值对比](images/soh_prediction.png)
 
 ## Dataset
 
@@ -27,46 +29,43 @@
 
 ```
 Battery_Degradation/
+├── config/         # 模型配置
+├── notebooks/      # EDA、特征工程、训练 notebook
+├── scripts/        # 特征工程 & 推理流水线
+├── models/         # 训练好的模型权重
+├── images/         # 结果可视化图
+└── data/           # 原始 & 处理后数据
+```
+
+<details>
+<summary>完整目录结构（点击展开）</summary>
+
+```
+Battery_Degradation/
 ├── config/
-│   └── config_groupkfold.py       # 当前方案配置（TIME_STEPS=90, HIDDEN_SIZE=32）
+│   └── config_groupkfold.py
 ├── data/
 │   ├── raw/
-│   │   ├── battery_metadata.csv    # 电池元数据
-│   │   └── battery_timeseries.csv  # 充放电时序数据
 │   ├── processed/
-│   │   ├── combination_uncleaned_features_data.csv  # 清洗前特征
-│   │   ├── combination_cleaned_features_data.csv    # 清洗后特征
-│   │   ├── train_val_test_groupkfold/               # GroupKFold 数据（当前）
-│   │   ├── train_val_test_w30/                      # w30 对照组数据
-│   │   ├── train_val_test_w150/                     # w150 对照组数据
-│   │   └── train_val_test_w90_last20/               # w90_last20 对照组数据
-│   └── test/                       # 推理用测试数据
+│   └── test/
 ├── notebooks/
-│   ├── 01_data_conversion.ipynb              # 数据格式转换
-│   ├── 02_data_exploration.ipynb             # 探索性数据分析
-│   ├── 03_feature_engineering_reversion_groupkfold.ipynb  # 特征工程
-│   └── 04_model_training_reversion_groupkfold.ipynb       # 模型训练
+│   ├── 01_data_conversion.ipynb
+│   ├── 02_data_exploration.ipynb
+│   ├── 03_feature_engineering_reversion_groupkfold.ipynb
+│   └── 04_model_training_reversion_groupkfold.ipynb
 ├── scripts/
-│   ├── feature_engineering.py    # 特征工程脚本
-│   ├── inference.py              # 模型推理
-│   ├── run_inference.py          # 推理入口
-│   ├── USAGE.md                  # 推理使用说明
-│   └── DATA_PREPROCESSING.md     # 数据处理说明
+│   ├── feature_engineering.py
+│   ├── inference.py
+│   ├── run_inference.py
+│   ├── USAGE.md
+│   └── DATA_PREPROCESSING.md
 ├── models/
-│   └── groupkfold/               # 训练好的模型权重 + scaler
+│   └── groupkfold/
+├── images/
 ├── archive/
-│   ├── notebooks/                # 归档 notebook（历史迭代）
-│   ├── config/                   # 归档配置（w30/w150/w90_last20）
-│   ├── models/                   # 归档模型权重
-│   ├── archive/                  # 深层归档
-│   └── 中文报告/                 # 中文版报告
-├── EDA.ipynb                      # 探索性数据分析
-├── Phase1_Report.md               # 初次方案文档（英文）
-├── Phase2_Report.md               # 本期方案文档（英文）
-├── 一期方案报告.md               # 初次方案文档（中文）
-├── 二期方案报告.md               # 本期方案文档（中文）
 └── README.md
 ```
+</details>
 
 ## Features
 
@@ -97,9 +96,9 @@ Battery_Degradation/
 | 时间切分（前80%/后20%） | 3.15~16.01 | −1.53~0.906 |
 | **交叉验证 + 全量训练（当前）** | **2.09** | **0.958** |
 
-时间切分方案因验证集与训练集 SOH 区间不重叠全部失效，仅交叉验证方案有效。详见 `二期方案报告.md` Part 4。
+时间切分方案全部失效，原因在于验证集与训练集的 SOH 分布不重叠——模型无法外推到未见过的退化程度。只有留出电池的交叉验证方案才能产生泛化可用的结果。详见 `二期方案报告.md` Part 4。
 
-## Usage
+## 快速开始
 
 ```bash
 cd /Users/iceyfan/Desktop/Deep_Learning_Icey/Battery_Degradation
@@ -110,6 +109,8 @@ python scripts/run_inference.py \
     --model models/groupkfold/best_model_final_fulltrain.pth \
     --show
 ```
+
+运行结束后会输出一张 SOH 预测值与真实值的对比图，保存为 `prediction_results.png`。
 
 详见 `scripts/USAGE.md`。
 
